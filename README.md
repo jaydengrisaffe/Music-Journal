@@ -17,6 +17,8 @@ Music Journal is a web application that allows users to keep a personal journal 
 - Generate song recommendations based on favorited songs
 - Generate recommendations using selected favorite tracks
 - Add recommended and trending tracks directly to Favorites
+- Rate favorite tracks from 1–5 stars, with the option to leave a track unrated
+- Filter favorite tracks by rating
 
 ## Requirements
 Music Journal requires the .NET 9 SDK.
@@ -118,8 +120,21 @@ Open the localhost address displayed in the terminal and verify that the applica
 - Verify that the navigation collapses on smaller screens.
 - Verify that tables remain accessible through horizontal scrolling.
 
-### 3. Verify Milestone 2 UI Improvements
-The Milestone 1 workflow above also verifies the Milestone 2 UI improvements, including updated button styling, action labels, navigation, and visual feedback across Favorites, Recommendations, and Trending.
+### 3. Verify Milestone 2 Features
+
+#### Favorite Track Ratings
+1. Navigate to Favorites and add at least one track if necessary.
+2. Select a rating from 1–5 stars for a favorite track and click Save.
+3. Verify that the selected rating is displayed.
+4. Change the rating and verify that the updated rating is saved.
+5. Select None and verify that the rating is removed.
+
+#### Rating Filter
+1. Give multiple favorite tracks different ratings.
+2. Select a rating from the Filter by Rating dropdown and click Filter.
+3. Verify that only tracks with the selected rating are displayed.
+4. Select a rating with no matching tracks and verify that the appropriate no-results message is displayed.
+5. Click Clear and verify that all favorite tracks are displayed again.
 
 ### 4. Run Automated Tests and Coverage
 From the repository root, run:
@@ -172,7 +187,7 @@ Branch protection on `main` enforces pull requests and requires CI checks to pas
 
 ### Environment Setup
 
-Before running tests, ensure that the .NET global tools directory is added to your environment path with `export PATH="$PATH:$HOME/.dotnet/tools"`. If ReportGenerator is not yet installed on your machine, install it globally by running `dotnet tool install -g dotnet-reportgenerator-globaltool`.
+The required .NET tools are restored automatically by `./scripts/setup.sh` using the repository's local tool manifest. No global ReportGenerator installation is required.
 
 ### Running Tests and Generating Coverage
 
