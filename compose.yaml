@@ -1,0 +1,18 @@
+services:
+  musicjournal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: musicjournal-app
+    ports:
+      - "8080:8080"
+    environment:
+      ConnectionStrings__DefaultConnection: "Data Source=/app/data/musicjournal.db"
+      Spotify__ClientId: ${Spotify__ClientId}
+      Spotify__ClientSecret: ${Spotify__ClientSecret}
+    volumes:
+      - musicjournal-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  musicjournal-data:
