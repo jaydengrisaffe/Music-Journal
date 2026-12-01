@@ -61,9 +61,20 @@
                                         <input type="hidden" name="SpotifyUrl" value="@track.SpotifyUrl" />
                                         <input type="hidden" name="AlbumArtUrl" value="@track.AlbumArtUrl" />
                                         <input type="hidden" name="SpotifyId" value="@track.SpotifyId" />
-                                        <button type="submit" class="btn btn-success">
-                                            <i class="bi bi-heart-fill"></i> Add to Favorites
-                                        </button>
+                                        <input type="hidden" name="searchQuery" value="@Model.SearchQuery" />
+                                        <input type="hidden" name="searchPages" value="@Model.SearchPages" />
+                                        @if (track.IsFavorite)
+                                        {
+                                            <button type="button" class="btn btn-secondary" disabled>
+                                                <i class="bi bi-check-circle-fill"></i> Added
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn btn-success">
+                                                <i class="bi bi-heart-fill"></i> Add to Favorites
+                                            </button>
+                                        }
                                         @Html.AntiForgeryToken()
                                     </form>
 

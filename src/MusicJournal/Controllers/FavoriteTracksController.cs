@@ -61,7 +61,17 @@ namespace MusicJournal.Controllers
                 {
                     searchLocation = user.Location;
                 }
-                var results = await _spotify.GetSearchedFavorites(searchQuery, searchPages, SEARCH_LIMIT, searchLocation);
+                var results = await _spotify.GetSearchedFavorites(
+                    searchQuery,
+                    searchPages,
+                    SEARCH_LIMIT,
+                    searchLocation);
+
+                var favoriteSpotifyIds = await _context.FavoriteTracks
+                    .Where(f => f.UserId == user.Id)
+                    .Select(f => f.SpotifyId)
+                    .ToListAsync();
+
                 viewModel.SearchResults = results.Select(r => new TrackResult
                 {
                     Title = r.Title,
@@ -69,7 +79,8 @@ namespace MusicJournal.Controllers
                     Album = r.Album ?? string.Empty,
                     SpotifyUrl = r.SpotifyUrl ?? string.Empty,
                     AlbumArtUrl = r.AlbumArtUrl ?? string.Empty,
-                    SpotifyId = r.SpotifyId ?? string.Empty
+                    SpotifyId = r.SpotifyId ?? string.Empty,
+                    IsFavorite = favoriteSpotifyIds.Contains(r.SpotifyId ?? string.Empty)
                 }).ToList();
 
                 // Determine if there are more results based on returned item count
@@ -81,7 +92,10 @@ namespace MusicJournal.Controllers
         // POST: FavoriteTracks/AddToFavorites
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddToFavorites(FavoriteTrack favoriteTrack)
+        public async Task<IActionResult> AddToFavorites(
+            FavoriteTrack favoriteTrack,
+            string searchQuery = "",
+            int searchPages = 1)
         {
             var user = await _userManager.GetUserAsync(User);
 
@@ -135,7 +149,11 @@ namespace MusicJournal.Controllers
                 TempData["Message"] = $"{favoriteTrack.Title} has been added to your favorites!";
                 TempData["MessageType"] = "success";
 
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Create), new
+                {
+                    searchQuery,
+                    searchPages
+                });
             }
 
             var errorMessages = ModelState.Values

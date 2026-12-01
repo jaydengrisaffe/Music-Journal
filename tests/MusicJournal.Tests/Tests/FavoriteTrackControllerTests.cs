@@ -345,7 +345,7 @@ public class FavoriteTracksControllerTests
             var result = await controller.AddToFavorites(newTrack);
 
             var redirectResult = Assert.IsType<RedirectToActionResult>(result);
-            Assert.Equal(nameof(FavoriteTracksController.Index), redirectResult.ActionName);
+            Assert.Equal(nameof(FavoriteTracksController.Create), redirectResult.ActionName);
             Assert.Equal("success", controller.TempData["MessageType"]);
             Assert.Equal(1, await context.FavoriteTracks.CountAsync());
             Assert.Equal(1, await context.GlobalTracks.CountAsync());
@@ -382,7 +382,7 @@ public class FavoriteTracksControllerTests
             var result = await controller.AddToFavorites(newTrack);
 
             var redirect = Assert.IsType<RedirectToActionResult>(result);
-            Assert.Equal(nameof(FavoriteTracksController.Index), redirect.ActionName);
+            Assert.Equal(nameof(FavoriteTracksController.Create), redirect.ActionName);
 
             var added = await context.FavoriteTracks.FirstAsync();
             Assert.Equal(88, added.GlobalTrackId);
