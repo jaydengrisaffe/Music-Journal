@@ -94,7 +94,7 @@ namespace MusicJournal.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddToFavorites(
             FavoriteTrack favoriteTrack,
-            string searchQuery,
+            string searchQuery = "",
             int searchPages = 1)
         {
             var user = await _userManager.GetUserAsync(User);
