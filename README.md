@@ -8,7 +8,7 @@ Music Journal is a web application that allows users to keep a personal journal 
 - Entity Framework Core
 - SQLite
 
-## Current Features
+## Features
 - User registration, login, and logout
 - Secure, persistent user accounts using ASP.NET Core Identity and SQLite
 - Browse Spotify trending songs by year
