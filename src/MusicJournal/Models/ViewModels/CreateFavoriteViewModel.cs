@@ -26,5 +26,6 @@ namespace MusicJournal.Models.ViewModels
         public string SpotifyUrl { get; set; } = string.Empty;
         public string AlbumArtUrl { get; set; } = string.Empty;
         public string SpotifyId { get; set; } = string.Empty;
+        public bool IsFavorite { get; set; }
     }
 }

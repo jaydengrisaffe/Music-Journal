@@ -1,5 +1,5 @@
 # ♫ 🎸 Music Journal 🎸 ♫
-Music Journal is a web application that allows users to keep a personal journal of music they listen to. The application is being developed as an ASP.NET Core MVC application.
+Music Journal is a web application that allows users to keep a personal journal of music they listen to. The application is built as an ASP.NET Core MVC application.
 
 ## Technology Stack
 - .NET 9
@@ -20,12 +20,25 @@ Music Journal is a web application that allows users to keep a personal journal 
 - Rate favorite tracks from 1–5 stars, with the option to leave a track unrated
 - Filter favorite tracks by rating
 
+## Live Application
+Music Journal is deployed publicly using Render.
+
+**Public URL:** `https://music-journal-6s1m.onrender.com/`
+
+The production application is deployed from the `main` branch using the project's Docker container. A GitHub Actions continuous 
+deployment workflow automatically triggers a Render deployment after the CI workflow completes successfully on `main`.
+
+**Release Version:** v1.0
+
 ## Requirements
-Music Journal requires the .NET 9 SDK.
+Music Journal can be run locally using either Docker or the .NET 9 SDK.
+
+### Docker
+Install Docker Desktop to run the containerized version of the application.
 
 ### Install .NET 9
-Download and install the .NET 9 SDK from Microsoft's official .NET download page:
-https://dotnet.microsoft.com/download/dotnet/9.0
+To run the application without Docker, download and install the .NET 9 SDK from Microsoft's official .NET download page:  
+`https://dotnet.microsoft.com/download/dotnet/9.0`
 
 After installation, verify it with:
 ```bash
@@ -45,14 +58,39 @@ Enter the project directory:
 cd Music-Journal
 ```
 
+### Option 1: Run with Docker
+Set the Spotify credentials as environment variables:
+**Replace `YOUR_SPOTIFY_CLIENT_ID` and `YOUR_SPOTIFY_CLIENT_SECRET` with the Spotify Developer Credentials provided in the Milestone 3 Report.**
+
+```bash
+export Spotify__ClientId="YOUR_SPOTIFY_CLIENT_ID"
+export Spotify__ClientSecret="YOUR_SPOTIFY_CLIENT_SECRET"
+```
+
+Build and start the application:
+```bash
+docker compose up --build
+```
+
+Open:  
+`http://localhost:8080`
+
+Docker Compose automatically applies the Entity Framework Core migrations and stores the SQLite database in a persistent Docker volume.
+
+To stop the application:
+```bash
+docker compose down
+```
+
+### Option 2: Run with .NET
 Run the setup script:
 ```bash
 ./scripts/setup.sh
 ```
 
-Spotify API credentials are required for Spotify-related features. When prompted during setup, users should provide their own Spotify Client ID and Client Secret. For Milestone 2 grading, working Spotify credentials are provided privately in the submitted **Milestone 2 Report**.
+Spotify API credentials are required for Spotify-related features. When prompted during setup, users should provide their own Spotify Client ID and Client Secret. For grading and testing, working Spotify credentials are provided privately in the submitted **Milestone 3 Report**.
 
- An example Spotify configuration with placeholder values is provided in src/MusicJournal/appsettings.Example.json. Actual credentials are configured during setup and stored locally using .NET User Secrets.
+ An example Spotify configuration with placeholder values is provided in `src/MusicJournal/appsettings.Example.json`. Actual credentials are configured during setup and stored locally using .NET User Secrets.
 
 The setup script will:
 
@@ -63,7 +101,11 @@ The setup script will:
 - Store the Spotify credentials locally using .NET User Secrets.
 - Apply the Entity Framework Core migrations to create or update the local SQLite database.
 
-No seed data or preconfigured test account is required. A test account can be created using the application's registration page.
+### Demonstration Account and Seed Data
+
+No seed data or preconfigured demonstration account is required. Users can create a demonstration account through the application's Register page after starting the application or by using the public deployment.
+
+Database migrations are applied during setup to create the required database structure. User accounts, favorites, ratings, and other user-specific data are created through normal use of the application.
 
 ## Run
 
@@ -74,11 +116,11 @@ dotnet run --project src/MusicJournal/MusicJournal.csproj
 
 Open the localhost address displayed in the terminal.
 
-## Milestone 2 Verification Guide
+## Application Verification Guide
 
 Follow the setup instructions above before beginning verification.
 
-After running `./scripts/setup.sh`, you will be prompted for a Spotify Client ID and Client Secret. The Spotify credentials required for Milestone 2 testing are provided privately in the submitted **Milestone 2 Report**.
+After running `./scripts/setup.sh`, you will be prompted for a Spotify Client ID and Client Secret. The Spotify credentials required for testing are provided privately in the submitted **Milestone 3 Report**.
 
 ### 1. Verify the Application Starts
 Run:
@@ -87,7 +129,7 @@ dotnet run --project src/MusicJournal/MusicJournal.csproj
 ```
 Open the localhost address displayed in the terminal and verify that the application loads successfully.
 
-### 2. Verify the Milestone 1 Workflow
+### 2. Verify the Core Application Workflow
 
 #### 1. Authentication
 - Register a new account.
@@ -120,7 +162,7 @@ Open the localhost address displayed in the terminal and verify that the applica
 - Verify that the navigation collapses on smaller screens.
 - Verify that tables remain accessible through horizontal scrolling.
 
-### 3. Verify Milestone 2 Features
+### 3. Verify Ratings and Filtering
 
 #### Favorite Track Ratings
 1. Navigate to Favorites and add at least one track if necessary.
@@ -179,11 +221,19 @@ See docs/BACKLOG.md for the current product backlog.
 
 The unit test suite exercises core domain entities, data annotations, and database controller workflows using xUnit, Moq, and an in-memory SQLite provider. Code coverage metrics are tracked with Coverlet and compiled into human-readable text and interactive HTML reports via ReportGenerator.
 
-## CI & Branch Protection
+## CI/CD & Branch Protection
 
-Pull requests targeting `main` run automated checks via GitHub Actions (`.github/workflows/ci.yml`), including formatting verification (`dotnet format --verify-no-changes`), xUnit test execution, and Coverlet/ReportGenerator coverage output.
+Pull requests targeting main run automated checks through GitHub Actions, including formatting verification with `dotnet format --verify-no-changes`, xUnit test execution, code coverage generation, and cross-platform testing.
 
-Branch protection on `main` enforces pull requests and requires CI checks to pass before merging so broken builds or style regressions do not land on `main`.
+Branch protection on `main` requires the designated CI checks to pass before changes can be merged, preventing failing builds or formatting issues from reaching the production branch.
+
+Continuous deployment is handled by `.github/workflows/deploy.yml`. After changes are merged into `main` and the CI workflow completes successfully, GitHub Actions triggers a Render deployment using a protected deploy hook stored as a repository secret.
+
+This creates the following deployment workflow:  
+`Pull Request → CI Checks → Merge to main → Successful CI → Render Deployment`
+
+The production application is available at:
+`https://music-journal-6s1m.onrender.com/`
 
 ### Environment Setup
 
@@ -200,3 +250,11 @@ Our testing strategy achieves a justified coverage target of 100% across all fun
 ### Exclusions & Architectural Justification
 
 Framework-generated database schema migrations (`MusicJournal.Migrations.*`) and Razor-compiled presentation templates (`AspNetCoreGeneratedDocument.*` and `MusicJournal.Views.*`) were intentionally excluded from coverage thresholds because they represent auto-generated markup and historical schema snapshots rather than testable business logic. Direct external network calls in `SpotifyService` and `AIService` were bypassed during controller execution in favor of deterministic custom `HttpMessageHandler` stubs and interface mocks, isolating controller execution paths while reserving live network verification for dedicated integration environments.
+
+## Known Limitations
+- The public deployment uses Render's free tier. The deployed SQLite database is stored on an ephemeral filesystem, so registered accounts, favorites, and ratings may be reset when the service is redeployed or replaced.
+- Spotify-powered features depend on the Spotify API and may be unavailable if the API is unavailable or credentials are invalid.
+- SQLite is appropriate for the current project scope but is not intended for a high-volume production deployment.
+
+## Expected Behavior
+Users can register and log in, search for and save favorite tracks, rate and filter favorites, browse trending tracks by year, and generate music recommendations. Spotify-related functionality requires valid Spotify API credentials.
